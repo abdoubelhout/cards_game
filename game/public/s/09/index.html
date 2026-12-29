@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>09 · No More Attempts — Verdant Botanica</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-green': '#78977B',
+        'dark-botanical': '#365B45',
+        'soft-sage': '#A9BDA7',
+        'light-mint': '#E6F0E7',
+        'very-light-green': '#F2F7F1',
+        'warm-ivory': '#FAF9F4',
+        'pure-white': '#FFFFFF',
+        'main-text': '#26382D',
+        'secondary-text': '#78847A',
+        'border-sage': '#E1E9E0',
+        'soft-accent': '#D5E2D2',
+        'primary': '#365B45',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#E6F0E7',
+        'on-primary-container': '#26382D',
+        'secondary': '#78977B',
+        'on-secondary': '#292929',
+        'secondary-container': '#D5E2D2',
+        'on-secondary-container': '#26382D',
+        'background': '#FAF9F4',
+        'on-background': '#26382D',
+        'surface': '#FAF9F4',
+        'on-surface': '#26382D',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F2F7F1',
+        'surface-container': '#E6F0E7',
+        'surface-container-high': '#D5E2D2',
+        'on-surface-variant': '#4F5D52',
+        'outline': '#78847A',
+        'outline-variant': '#E1E9E0',
+        'success': '#365B45',
+        'on-success': '#FFFFFF',
+        'warning': '#8A6518',
+        'on-warning': '#FFFFFF',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Playfair"', 'sans-serif'],
+        'headline': ['"Playfair"', 'sans-serif'],
+        'title': ['"Poppins"', 'sans-serif'],
+        'body': ['"Poppins"', 'sans-serif'],
+        'label': ['"Poppins"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '50px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.5px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-flip': '420ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-flip': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-flip': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col items-center justify-between px-page-margin py-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="w-full max-w-md flex flex-col gap-gutter-lg">
+      <!-- Brand Header -->
+      <header class="flex items-center justify-center">
+        <div class="inline-flex items-center gap-2">
+          <span class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">spa</span>
+          </span>
+          <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Verdant Botanica</span>
+        </div>
+      </header>
+
+      <!-- Warm Message -->
+      <section class="flex flex-col items-center text-center gap-gutter-md pt-gutter-lg">
+        <div class="w-16 h-16 rounded-full bg-surface-container text-primary flex items-center justify-center border border-border-sage">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">eco</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface text-balance">
+            Thank You for Playing, Yasmine
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty max-w-xs mx-auto">
+            All 3 of your available game attempts for this campaign have been used.
+          </p>
+        </div>
+      </section>
+
+      <!-- Campaign Info Card -->
+      <main class="bg-surface-container-lowest border border-border-sage rounded-xl p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <img src="images/image_1.png" alt="Velvet Moisture Cream" class="w-16 h-16 rounded-lg object-cover border border-border-sage shrink-0">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Winter Botanical Collection</h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">
+              Discover our new cold-pressed serums and receive a complimentary skin consultation in boutique.
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <footer class="w-full max-w-md text-center pb-gutter-md">
+      <a href="#collection" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3.5 rounded bg-surface-container-lowest text-on-surface border border-border-sage font-label text-label-lg hover:bg-surface-container-low transition-colors duration-state-change">
+        <span data-design-text-token="label-lg">Explore Botanical Collection</span>
+      </a>
+    </footer>
+  </div>
+
+
+<script src="/kiosk.js"></script></body></html>

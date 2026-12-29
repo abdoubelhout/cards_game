@@ -1,0 +1,7 @@
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fbf1ee;color:#3d2530;font:2.2vmin system-ui;text-align:center;user-select:none;touch-action:manipulation}
+button,input,select{font:inherit;padding:1.2vmin 2vmin;margin:.4vmin;border-radius:1.5vmin;border:1px solid #d9b8c0;background:#fff;color:inherit}
+.board{display:grid;gap:1.5vmin;justify-content:center}
+.card{aspect-ratio:1;padding:0;margin:0;transition:transform .4s}
+.card.open{transform:rotateY(360deg)}
+.card.closed{background:linear-gradient(135deg,#b76e79,#6d2e46)}
+.card img{width:80%;height:80%;object-fit:contain}
