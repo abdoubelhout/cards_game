@@ -1,0 +1,152 @@
+diff --git a/admin/public/s/10/index.html b/admin/public/s/10/index.html
+index cc01dd1..cb448da 100644
+--- a/admin/public/s/10/index.html
++++ b/admin/public/s/10/index.html
+@@ -2,6 +2,7 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>10 · Admin Overview — Verdant Botanica</title>
++  <style>html:not(.ready) main{visibility:hidden}</style>
+   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+ globalThis.tailwind = globalThis.tailwind || {};
+@@ -147,10 +148,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+           <span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span>
+           <span data-design-text-token="label-md">Theme Customization</span>
+         </a>
+-        <a href="#reward-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">redeem</span>
+-          <span data-design-text-token="label-md">Reward Management</span>
+-        </a>
+         <a href="#reward-editor" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+           <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_note</span>
+           <span data-design-text-token="label-md">Reward Page Editor</span>
+diff --git a/admin/public/s/11/index.html b/admin/public/s/11/index.html
+index 40289b8..4fd57a5 100644
+--- a/admin/public/s/11/index.html
++++ b/admin/public/s/11/index.html
+@@ -2,6 +2,7 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>11 · Game Settings — Verdant Botanica</title>
++  <style>html:not(.ready) main{visibility:hidden}</style>
+   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+ globalThis.tailwind = globalThis.tailwind || {};
+@@ -147,10 +148,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+           <span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span>
+           <span data-design-text-token="label-md">Theme Customization</span>
+         </a>
+-        <a href="#reward-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">redeem</span>
+-          <span data-design-text-token="label-md">Reward Management</span>
+-        </a>
+         <a href="#reward-editor" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md">
+           <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_note</span>
+           <span data-design-text-token="label-md">Reward Page Editor</span>
+diff --git a/admin/public/s/12/index.html b/admin/public/s/12/index.html
+index c19d45f..c98bd47 100644
+--- a/admin/public/s/12/index.html
++++ b/admin/public/s/12/index.html
+@@ -2,6 +2,7 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>12 · Card Management — Verdant Botanica</title>
++  <style>html:not(.ready) main{visibility:hidden}</style>
+   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+ globalThis.tailwind = globalThis.tailwind || {};
+@@ -135,7 +136,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+         <a href="#game-settings" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span><span data-design-text-token="label-md">Game Settings</span></a>
+         <a href="#card-management" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">style</span><span data-design-text-token="label-md">Card Management</span></a>
+         <a href="#theme-customization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span><span data-design-text-token="label-md">Theme Customization</span></a>
+-        <a href="#reward-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">redeem</span><span data-design-text-token="label-md">Reward Management</span></a>
+         <a href="#reward-editor" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_note</span><span data-design-text-token="label-md">Reward Page Editor</span></a>
+         <a href="#visitors" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span><span data-design-text-token="label-md">Visitors</span></a>
+         <a href="#game-history" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span data-design-text-token="label-md">Game History</span></a>
+diff --git a/admin/public/s/13/index.html b/admin/public/s/13/index.html
+index 89ff3aa..b211ccd 100644
+--- a/admin/public/s/13/index.html
++++ b/admin/public/s/13/index.html
+@@ -2,6 +2,7 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>13 · Theme Customization — Verdant Botanica</title>
++  <style>html:not(.ready) main{visibility:hidden}</style>
+   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+ globalThis.tailwind = globalThis.tailwind || {};
+@@ -130,7 +131,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+         <a href="#game-settings" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span><span data-design-text-token="label-md">Game Settings</span></a>
+         <a href="#card-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">style</span><span data-design-text-token="label-md">Card Management</span></a>
+         <a href="#theme-customization" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span><span data-design-text-token="label-md">Theme Customization</span></a>
+-        <a href="#reward-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">redeem</span><span data-design-text-token="label-md">Reward Management</span></a>
+         <a href="#reward-editor" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_note</span><span data-design-text-token="label-md">Reward Page Editor</span></a>
+         <a href="#visitors" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span><span data-design-text-token="label-md">Visitors</span></a>
+         <a href="#game-history" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span data-design-text-token="label-md">Game History</span></a>
+diff --git a/admin/public/s/15/index.html b/admin/public/s/15/index.html
+index dcd649d..7d9109e 100644
+--- a/admin/public/s/15/index.html
++++ b/admin/public/s/15/index.html
+@@ -2,6 +2,7 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>15 · Reward Page Editor — Verdant Botanica</title>
++  <style>html:not(.ready) main{visibility:hidden}</style>
+   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+ globalThis.tailwind = globalThis.tailwind || {};
+@@ -130,7 +131,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+         <a href="#game-settings" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span><span data-design-text-token="label-md">Game Settings</span></a>
+         <a href="#card-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">style</span><span data-design-text-token="label-md">Card Management</span></a>
+         <a href="#theme-customization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span><span data-design-text-token="label-md">Theme Customization</span></a>
+-        <a href="#reward-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">redeem</span><span data-design-text-token="label-md">Reward Management</span></a>
+         <a href="#reward-editor" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_note</span><span data-design-text-token="label-md">Reward Page Editor</span></a>
+         <a href="#visitors" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span><span data-design-text-token="label-md">Visitors</span></a>
+         <a href="#game-history" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span data-design-text-token="label-md">Game History</span></a>
+diff --git a/admin/public/s/16/index.html b/admin/public/s/16/index.html
+index a2bb03d..f73a984 100644
+--- a/admin/public/s/16/index.html
++++ b/admin/public/s/16/index.html
+@@ -2,6 +2,7 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>16 · Visitor Management — Verdant Botanica</title>
++  <style>html:not(.ready) main{visibility:hidden}</style>
+   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+ globalThis.tailwind = globalThis.tailwind || {};
+@@ -130,7 +131,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+         <a href="#game-settings" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span><span data-design-text-token="label-md">Game Settings</span></a>
+         <a href="#card-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">style</span><span data-design-text-token="label-md">Card Management</span></a>
+         <a href="#theme-customization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span><span data-design-text-token="label-md">Theme Customization</span></a>
+-        <a href="#reward-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">redeem</span><span data-design-text-token="label-md">Reward Management</span></a>
+         <a href="#reward-editor" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_note</span><span data-design-text-token="label-md">Reward Page Editor</span></a>
+         <a href="#visitors" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span><span data-design-text-token="label-md">Visitors</span></a>
+         <a href="#game-history" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span data-design-text-token="label-md">Game History</span></a>
+diff --git a/admin/public/s/17/index.html b/admin/public/s/17/index.html
+index bd124d5..a0deffe 100644
+--- a/admin/public/s/17/index.html
++++ b/admin/public/s/17/index.html
+@@ -2,6 +2,7 @@
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>17 · Game History — Verdant Botanica</title>
++  <style>html:not(.ready) main{visibility:hidden}</style>
+   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+ globalThis.tailwind = globalThis.tailwind || {};
+@@ -130,7 +131,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+         <a href="#game-settings" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span><span data-design-text-token="label-md">Game Settings</span></a>
+         <a href="#card-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">style</span><span data-design-text-token="label-md">Card Management</span></a>
+         <a href="#theme-customization" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">palette</span><span data-design-text-token="label-md">Theme Customization</span></a>
+-        <a href="#reward-management" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">redeem</span><span data-design-text-token="label-md">Reward Management</span></a>
+         <a href="#reward-editor" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit_note</span><span data-design-text-token="label-md">Reward Page Editor</span></a>
+         <a href="#visitors" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span><span data-design-text-token="label-md">Visitors</span></a>
+         <a href="#game-history" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-md"><span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span><span data-design-text-token="label-md">Game History</span></a>
+diff --git a/admin/public/ui.js b/admin/public/ui.js
+new file mode 100644
+index 0000000..e69de29
+diff --git a/game/public/ui.js b/game/public/ui.js
+new file mode 100644
+index 0000000..e69de29
