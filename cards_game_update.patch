@@ -1,0 +1,485 @@
+diff --git a/admin/public/admin.js b/admin/public/admin.js
+index 2c94abb..2f997a9 100644
+--- a/admin/public/admin.js
++++ b/admin/public/admin.js
+@@ -6,23 +6,23 @@ const button = text => all('button').find(b => label(b).includes(text));
+ const key = sessionStorage.getItem('key');
+ const date = d => new Date(d).toLocaleDateString('en-GB');
+ 
++const ui = import('/ui.js');
++const modal = async o => (await ui).modal(o);
++const notify = title => modal({ title });
++const ask = title => modal({ title, ok: 'Delete', cancel: 'Cancel' });
++
+ async function api(path, body, method = body ? 'POST' : 'GET') {
+   const r = await fetch(API + '/admin/' + path, { method, headers: { 'x-admin-key': sessionStorage.getItem('key'), 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+   const data = await r.json();
+   if (!r.ok) throw new Error(data.message);
+   return data;
+ }
+-const act = async (path, body, method) => { try { await api(path, body || {}, method); location.reload(); } catch (e) { alert(e.message); } };
+-const pick = done => {
+-  const input = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+-  input.onchange = () => { const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(input.files[0]); };
+-  input.click();
+-};
++const act = async (path, body, method) => { try { await api(path, body || {}, method); location.reload(); } catch (e) { notify(e.message); } };
+ // Climb to the repeated block (card, gift row) that contains el, then redraw it from data
+ function list(el, items, fill) {
+   while (el && ![...el.parentElement.children].some(x => x !== el && x.className === el.className)) el = el.parentElement;
+   if (!el) return;
+-  const box = el.parentElement, old = [...box.children].filter(x => x.className === el.className), after = old.at(-1).nextSibling;
++  const box = el.parentElement, old = [...box.children].filter(x => x.className === el.className || (el.tagName === 'ARTICLE' && x.tagName === 'ARTICLE')), after = old.at(-1).nextSibling;
+   old.forEach(x => x.remove());
+   for (const item of items) { const copy = el.cloneNode(true); fill(copy, item); box.insertBefore(copy, after); }
+ }
+@@ -37,19 +37,29 @@ const csv = rows => () => {
+ };
+ 
+ function login() {
+-  document.body.innerHTML = `<div style="min-height:100vh;display:grid;place-items:center;background:#f9f8f3"><form style="background:#fff;border:1px solid #dbe5dd;border-radius:16px;padding:40px;text-align:center">
+-    <h1 style="font:28px 'Young Serif',serif;color:#365b45;margin-bottom:20px">Verdant Botanica</h1>
++  document.body.innerHTML = `<div class="bg-surface" style="min-height:100vh;display:grid;place-items:center"><form class="bg-surface-container-lowest border border-border-sage rounded-xl" style="padding:40px;text-align:center">
++    <span class="inline-flex w-14 h-14 rounded-full bg-primary text-on-primary items-center justify-center"><span class="material-symbols-outlined">spa</span></span>
++    <h1 class="font-headline text-primary" style="font-size:28px;margin-bottom:20px">Verdant Botanica</h1>
+     <input type="password" placeholder="Admin key" style="display:block;width:280px;margin-bottom:12px;border-radius:8px">
+-    <button style="width:280px;background:#365b45;color:#fff;border-radius:8px;padding:10px">Sign in</button></form></div>`;
++    <button class="bg-primary text-on-primary" style="width:280px;border-radius:8px;padding:10px">Sign in</button></form></div>`;
+   document.querySelector('form').onsubmit = async e => {
+     e.preventDefault(); sessionStorage.setItem('key', document.querySelector('input').value);
+-    try { await api('data'); location.reload(); } catch (x) { sessionStorage.clear(); alert(x.message); }
++    try { await api('data'); location.reload(); } catch (x) { sessionStorage.clear(); notify(x.message); }
+   };
++  loadTheme();
++}
++async function loadTheme() {
++  const theme = await fetch(API + '/theme').then(r => r.json()).catch(() => ({}));
++  (await ui).applyTheme(theme);
++  return theme;
+ }
+ async function screens() {
+-  const orientation = confirm('OK = horizontal screen (73.5 × 43.7 cm)\nCancel = vertical screen (70 × 110 cm)') ? 'HORIZONTAL' : 'VERTICAL';
+-  const { token } = await api('screens', { orientation });
+-  prompt('Open this link on that screen:', `http://localhost:3000/?pair=${token}`);
++  const choice = await modal({ title: 'New screen link', ok: 'Create', cancel: 'Cancel', fields: [{ name: 'orientation', label: 'Screen', type: 'select', value: 'HORIZONTAL', options: [['HORIZONTAL', 'Horizontal (73.5 × 43.7 cm)'], ['VERTICAL', 'Vertical (70 × 110 cm)']] }] });
++  if (!choice) return;
++  try {
++    const { token } = await api('screens', choice);
++    await modal({ title: 'Open this link on that screen', fields: [{ name: 'link', label: 'Link', readOnly: true, value: `http://localhost:3000/?pair=${token}` }] });
++  } catch (e) { notify(e.message); }
+ }
+ 
+ async function main() {
+@@ -62,6 +72,7 @@ async function main() {
+     else if (label(a) === 'View all') a.href = '/s/16/index.html';
+     else if (label(a) === 'Full log') a.href = '/s/17/index.html';
+   });
++  const theme = await loadTheme();
+   const won = games.filter(g => g.status === 'WON').length, lost = games.filter(g => g.status === 'LOST').length;
+ 
+   if (page === '10') {
+@@ -88,14 +99,34 @@ async function main() {
+       const title = el.querySelector('h2, h3, h4, p'); if (title) title.textContent = c.name;
+       const badge = all('span', el).find(x => /^(Active|Inactive)$/.test(label(x))); if (badge) badge.textContent = c.active ? 'Active' : 'Inactive';
+       const [edit, del] = all('button', el);
+-      edit.title = 'Enable or disable'; edit.onclick = () => act(`cards/${c.id}/toggle`);
+-      del.onclick = () => confirm(`Delete ${c.name}?`) && act(`cards/${c.id}/delete`);
++      edit.onclick = async () => {
++        const v = await modal({ title: 'Edit card', ok: 'Save', cancel: 'Cancel', fields: [
++          { name: 'image', label: 'Image', type: 'image', value: c.image },
++          { name: 'name', label: 'Product name', value: c.name },
++          { name: 'active', label: 'Status', type: 'select', value: String(c.active), options: [['true', 'Active'], ['false', 'Inactive']] }] });
++        if (v) act(`cards/${c.id}`, { ...v, active: v.active === 'true' }, 'PATCH');
++      };
++      del.onclick = async () => await ask(`Delete ${c.name}?`) && act(`cards/${c.id}/delete`);
+     });
++    const count = all('main span').find(x => /Product Cards$/.test(label(x))); if (count) count.textContent = `${d.cards.length} Product Cards`;
+     const name = all('input[type=text]')[0]; name.value = '';
+-    let image;
+-    const choose = () => pick(data => { image = data; button('Save Card').textContent = 'Save Card (image selected)'; });
+-    button('Add New Card').onclick = choose;
+-    button('Save Card').onclick = () => !image ? choose() : name.value.trim() ? act('cards', { name: name.value, image }) : alert('Enter a product name');
++    document.querySelector('textarea').closest('label').remove();
++    const zone = all('span').find(x => label(x) === 'Drop cosmetics photo or browse').parentElement;
++    const empty = zone.innerHTML = '<span class="material-symbols-outlined text-primary">upload_file</span><span class="text-label-md text-primary">Drop product image or browse</span><span class="text-body-sm">PNG, JPG, WEBP or SVG, up to 2 MB</span>';
++    let image, active = true;
++    const show = data => {
++      image = data;
++      zone.innerHTML = empty;
++      if (data) zone.replaceChildren(Object.assign(document.createElement('img'), { src: data, className: 'w-full aspect-square object-contain rounded' }));
++    };
++    const choose = async () => (await ui).pickImage(show);
++    zone.style.cursor = 'pointer'; zone.onclick = choose;
++    zone.ondragover = e => e.preventDefault();
++    zone.ondrop = async e => { e.preventDefault(); (await ui).readImage(e.dataTransfer.files[0]).then(show, x => notify(x.message)); };
++    const toggle = document.querySelector('[role=switch]');
++    toggle.onclick = () => { active = !active; toggle.setAttribute('aria-checked', active); toggle.style.opacity = active ? 1 : 0.35; };
++    button('Add New Card').onclick = () => { name.value = ''; show(); choose(); };
++    button('Save Card').onclick = () => !image ? notify('Add a product image') : name.value.trim() ? act('cards', { name: name.value.trim(), image, active }) : notify('Enter a product name');
+   }
+   if (page === '14') {
+     const [title, value, code] = all('input[type=text]'), text = document.querySelector('textarea');
+@@ -106,15 +137,16 @@ async function main() {
+       b.onclick = () => act('settings', { mode: s.mode === mode ? 'NONE' : mode }, 'PATCH');
+     });
+     button('Save Discount').onclick = () => act('settings', { discountTitle: value.value, promoCode: code.value, discountText: text.value }, 'PATCH');
+-    button('Add Product Gift').onclick = () => pick(image => {
+-      const name = prompt('Gift name'), quantity = Number(prompt('Quantity', '10'));
+-      if (name) act('products', { name, image, quantity });
+-    });
++    button('Add Product Gift').onclick = async () => {
++      const v = await modal({ title: 'Add product gift', ok: 'Add', cancel: 'Cancel', fields: [
++        { name: 'image', label: 'Image', type: 'image' }, { name: 'name', label: 'Gift name' }, { name: 'quantity', label: 'Quantity', type: 'number', value: 10 }] });
++      if (v) act('products', { ...v, quantity: Number(v.quantity) });
++    };
+     list(button('delete'), d.products, (el, p) => {
+       el.querySelector('img').src = p.image;
+       const lines = all('h3, h4, p', el); if (lines[0]) lines[0].textContent = p.name; if (lines[1]) lines[1].textContent = `Stock: ${p.quantity} units`;
+       const [edit, del] = all('button', el);
+-      edit.remove(); del.onclick = () => confirm(`Delete ${p.name}?`) && act(`products/${p.id}/delete`);
++      edit.remove(); del.onclick = async () => await ask(`Delete ${p.name}?`) && act(`products/${p.id}/delete`);
+     });
+   }
+   if (page === '16') {
+@@ -133,10 +165,33 @@ async function main() {
+     table(rows);
+     button('Export CSV').onclick = csv(rows);
+   }
+-  if (page === '13' || page === '15') {
++  if (page === '13') await themeEditor(theme, d.cards);
++  if (page === '15') {
+     const main = document.querySelector('main');
+     main.style.opacity = 0.6; main.style.pointerEvents = 'none';
+-    main.insertAdjacentHTML('afterbegin', '<p style="padding:12px;background:#fff3cd;border-radius:8px">Preview of your design: not connected yet.</p>');
++    main.insertAdjacentHTML('beforebegin', '<p style="margin:16px;padding:12px;background:#fff3cd;border-radius:8px">Preview of your design: not connected yet.</p>');
++  }
++}
++async function themeEditor(saved, cards) {
++  const { applyTheme, pickImage } = await ui;
++  const theme = { ...saved, colors: { ...saved.colors } };
++  const names = { primary: 'Primary Color', secondary: 'Secondary Color', background: 'Background Color', cardBg: 'Card Background', cardBack: 'Card Back Color', text: 'Text Color', button: 'Button Color', accent: 'Accent Color' };
++  for (const [key, text] of Object.entries(names)) {
++    const [swatch, hex] = all('main span').find(x => label(x) === text).parentElement.lastElementChild.children;
++    const input = Object.assign(document.createElement('input'), { type: 'color', value: theme.colors[key] || label(hex), className: 'w-8 h-8 p-0 border-0 cursor-pointer' });
++    swatch.replaceWith(input); hex.textContent = input.value.toUpperCase();
++    input.oninput = () => { theme.colors[key] = input.value; hex.textContent = input.value.toUpperCase(); applyTheme(theme); };
++  }
++  for (const [key, text, max] of [['logo', 'Brand Logo Upload', 0.5], ['background', 'Background Image', 1.5]]) {
++    const box = all('main p').find(x => label(x) === text).parentElement;
++    const img = Object.assign(document.createElement('img'), { className: 'max-h-24 mx-auto', src: theme[key] || '' });
++    img.hidden = !theme[key]; box.prepend(img); box.style.cursor = 'pointer';
++    box.onclick = () => pickImage(data => { theme[key] = img.src = data; img.hidden = false; applyTheme(theme); }, max);
+   }
++  all('main select').forEach(x => x.disabled = true);
++  button('Start Playing').classList.replace('bg-dark-botanical', 'bg-primary');
++  const preview = document.querySelector('img[alt="Preview card"]'); if (cards[0]) preview.src = cards[0].image;
++  button('Save Theme').onclick = () => act('settings', { theme }, 'PATCH');
++  button('Reset to Default').onclick = async () => await modal({ title: 'Reset colors and logos to default?', ok: 'Reset', cancel: 'Cancel' }) && act('settings', { theme: {} }, 'PATCH');
+ }
+-key ? main().catch(e => { alert(e.message); sessionStorage.clear(); location.reload(); }) : login();
++key ? main().catch(async e => { await notify(e.message); sessionStorage.clear(); location.reload(); }) : login();
+diff --git a/admin/public/ui.js b/admin/public/ui.js
+new file mode 100644
+index 0000000..1fa7b74
+--- /dev/null
++++ b/admin/public/ui.js
+@@ -0,0 +1,91 @@
++// Shared popups and theme (same file in admin/public and game/public)
++const make = (tag, cls = '', props = {}) => Object.assign(document.createElement(tag), { className: cls, ...props });
++
++export const readImage = (file, max = 2) => new Promise((ok, fail) => {
++  if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file?.type)) return fail(new Error('Use a PNG, JPG, WEBP or SVG image'));
++  if (file.size > max * 1024 * 1024) return fail(new Error(`Image must be under ${max} MB`));
++  const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(file);
++});
++export const pickImage = (done, max) => {
++  const i = make('input', '', { type: 'file', accept: '.png,.jpg,.jpeg,.webp,.svg' });
++  i.onchange = () => readImage(i.files[0], max).then(done, e => modal({ title: e.message }));
++  i.click();
++};
++
++// Resolves with the field values, or null when cancelled
++export function modal({ title, fields = [], ok = 'OK', cancel }) {
++  return new Promise(done => {
++    const back = make('div', 'fixed inset-0 flex items-center justify-center p-4');
++    back.style.cssText = 'z-index:1000;background:rgba(0,0,0,.45)';
++    const box = make('form', 'bg-surface-container-lowest text-on-surface border border-border-sage rounded-xl p-6 shadow-lg flex flex-col gap-3 w-full max-w-sm font-body', { noValidate: true });
++    box.style.cssText = 'max-height:90%;overflow:auto';
++    box.append(make('h2', 'font-headline text-title-lg', { textContent: title }));
++    const values = {}, checks = [];
++    for (const f of fields) {
++      const wrap = box.appendChild(make('label', 'flex flex-col gap-1 text-label-md', { textContent: f.label }));
++      const input = make(f.type === 'select' ? 'select' : 'input', 'rounded border border-border-sage bg-surface-container-lowest text-on-surface px-3 py-2');
++      if (f.type === 'image') {
++        const img = make('img', 'w-32 h-32 object-contain self-center rounded border border-border-sage', { src: f.value || '' });
++        const choose = make('button', 'underline text-primary', { type: 'button', textContent: 'Choose image' });
++        values[f.name] = () => img.getAttribute('src');
++        choose.onclick = () => pickImage(data => img.src = data);
++        wrap.append(img, choose);
++      } else {
++        if (f.type === 'select') f.options.forEach(([v, t]) => input.add(new Option(t, v)));
++        else input.type = f.type || 'text';
++        input.value = f.value ?? ''; input.readOnly = !!f.readOnly;
++        values[f.name] = () => input.value.trim();
++        wrap.append(input);
++      }
++      if (!f.readOnly) checks.push(() => values[f.name]() ? '' : `${f.label} is required`);
++    }
++    const error = box.appendChild(make('p', 'text-error text-label-md'));
++    const row = box.appendChild(make('div', 'flex justify-end gap-2'));
++    const close = result => { back.remove(); done(result); };
++    if (cancel) row.append(make('button', 'px-4 py-2 rounded border border-border-sage', { type: 'button', textContent: cancel, onclick: () => close(null) }));
++    row.append(make('button', 'px-4 py-2 rounded bg-primary text-on-primary', { textContent: ok }));
++    box.onsubmit = e => {
++      e.preventDefault();
++      error.textContent = checks.map(c => c()).find(Boolean) || '';
++      if (!error.textContent) close(Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v()])));
++    };
++    back.append(box); document.body.append(back);
++  });
++}
++
++const tokens = {
++  primary: ['primary-green', 'secondary'],
++  secondary: ['soft-sage'],
++  background: ['warm-ivory', 'background', 'surface'],
++  cardBg: ['pure-white', 'surface-container-lowest'],
++  cardBack: ['dark-botanical'],
++  text: ['main-text', 'on-surface', 'on-background', 'on-primary-container', 'on-secondary-container'],
++  button: ['primary', 'success'],
++  accent: ['soft-accent', 'secondary-container', 'surface-container-high'],
++};
++const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * t + parseInt(b.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, '0')).join('');
++let defaults;
++export function applyTheme(theme = {}) {
++  const colors = window.tailwind?.config?.theme.extend.colors;
++  if (colors) {
++    defaults ||= { ...colors };
++    Object.assign(colors, defaults);
++    for (const [k, names] of Object.entries(tokens)) if (theme.colors?.[k]) names.forEach(n => colors[n] = theme.colors[k]);
++    if (theme.colors?.accent) {
++      const tint = t => mix(theme.colors.accent, colors['pure-white'], t);
++      colors['light-mint'] = colors['primary-container'] = colors['surface-container'] = tint(0.6);
++      colors['very-light-green'] = colors['surface-container-low'] = tint(0.3);
++      colors['border-sage'] = colors['outline-variant'] = tint(0.75);
++    }
++    window.tailwind.config = { ...window.tailwind.config };
++  }
++  document.querySelectorAll('.rounded-full > .material-symbols-outlined').forEach(i => { if (i.textContent.trim() === 'spa') i.parentElement.dataset.logo = '1'; });
++  document.querySelectorAll('[data-logo]').forEach(el => {
++    el.classList.toggle('bg-primary', !theme.logo);
++    el.replaceChildren(theme.logo ? make('img', 'w-full h-full object-contain', { src: theme.logo }) : make('span', 'material-symbols-outlined text-title-md', { textContent: 'spa' }));
++  });
++  for (const el of [document.body, document.querySelector('body > div')]) if (el) {
++    el.style.backgroundImage = theme.background ? `url("${theme.background}")` : '';
++    el.style.backgroundSize = 'cover';
++  }
++}
+diff --git a/backend/schema.sql b/backend/schema.sql
+index ef6f593..ff0a4db 100644
+--- a/backend/schema.sql
++++ b/backend/schema.sql
+@@ -12,3 +12,4 @@ CREATE TABLE IF NOT EXISTS games (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ INSERT INTO settings (id) VALUES (1) ON CONFLICT DO NOTHING;
+ 
+ ALTER TABLE games ADD COLUMN IF NOT EXISTS "endedAt" timestamptz;
++ALTER TABLE settings ADD COLUMN IF NOT EXISTS theme jsonb;
+diff --git a/backend/src/main.ts b/backend/src/main.ts
+index 3fa872f..5ce7745 100644
+--- a/backend/src/main.ts
++++ b/backend/src/main.ts
+@@ -42,6 +42,8 @@ async function reward(c: PoolClient) {
+ class Api {
+   @Get('config') config() { return one(db, 'SELECT pairs, attempts, "maxMistakes" FROM settings WHERE id=1'); }
+ 
++  @Get('theme') async theme() { return (await one(db, 'SELECT theme FROM settings WHERE id=1'))?.theme || {}; }
++
+   @Post('play') async play(@Headers('x-screen') t: string, @Body() b: any) {
+     const screen = await screenOf(t);
+     const name = String(b.fullName ?? '').trim();
+@@ -95,7 +97,11 @@ class Api {
+   }
+   @Patch('admin/settings') async settings(@Headers('x-admin-key') k: string, @Body() b: any) {
+     admin(k);
+-    const cols = ['pairs','memorizeSeconds','maxMistakes','attempts','delayMs','active','mode','discountTitle','discountText','promoCode'].filter(x => x in b);
++    const cols = ['pairs','memorizeSeconds','maxMistakes','attempts','delayMs','active','mode','discountTitle','discountText','promoCode','theme'].filter(x => x in b);
++    if ('theme' in b) {
++      const t = b.theme || {};
++      if (Object.values(t.colors || {}).some(v => !/^#[0-9a-f]{6}$/i.test(String(v))) || [t.logo, t.background].some(v => v && !/^data:image\/(png|jpeg|webp|svg\+xml);base64,[a-z0-9+\/=]+$/i.test(v))) throw new Bad('Invalid theme');
++    }
+     if (cols.length) await db.query(`UPDATE settings SET ${cols.map((x, n) => `"${x}"=$${n + 1}`)} WHERE id=1`, cols.map(x => b[x]));
+     return { ok: true };
+   }
+@@ -106,7 +112,12 @@ class Api {
+     return { token };
+   }
+   @Post('admin/cards') async card(@Headers('x-admin-key') k: string, @Body() b: any) {
+-    admin(k); await db.query('INSERT INTO cards (name,image) VALUES ($1,$2)', [b.name, b.image]); return { ok: true };
++    admin(k); await db.query('INSERT INTO cards (name,image,active) VALUES ($1,$2,$3)', [b.name, b.image, b.active !== false]); return { ok: true };
++  }
++  @Patch('admin/cards/:id') async editCard(@Headers('x-admin-key') k: string, @Param('id') id: string, @Body() b: any) {
++    admin(k);
++    if (!String(b.name ?? '').trim() || !b.image) throw new Bad('Name and image are required');
++    await db.query('UPDATE cards SET name=$2, image=$3, active=$4 WHERE id=$1', [id, b.name, b.image, !!b.active]); return { ok: true };
+   }
+   @Post('admin/cards/:id/toggle') async toggle(@Headers('x-admin-key') k: string, @Param('id') id: string) {
+     admin(k); await db.query('UPDATE cards SET active = NOT active WHERE id=$1', [id]); return { ok: true };
+diff --git a/game/public/kiosk.js b/game/public/kiosk.js
+index 681039c..c6bebed 100644
+--- a/game/public/kiosk.js
++++ b/game/public/kiosk.js
+@@ -17,6 +17,11 @@ const zoom = Math.min(innerWidth / (wide ? 980 : 420), innerHeight / (wide ? 640
+ document.body.style.zoom = zoom;
+ document.head.insertAdjacentHTML('beforeend', `<style>body{min-height:0}body>div:first-of-type{min-height:${page === '01' ? 0 : innerHeight / zoom}px!important}${wide ? '.max-w-md{max-width:60rem!important}.grid.grid-cols-3.gap-gutter-sm:not(.text-center){grid-template-columns:repeat(6,1fr)}' : ''}</style>`);
+ 
++const notify = title => import('/ui.js').then(m => m.modal({ title }));
++const applyTheme = theme => import('/ui.js').then(m => m.applyTheme(theme));
++try { applyTheme(JSON.parse(localStorage.getItem('theme') || '{}')); } catch {}
++fetch(API + '/theme').then(r => r.json()).then(t => { applyTheme(t); localStorage.setItem('theme', JSON.stringify(t)); }).catch(() => {});
++
+ async function api(path, body) {
+   const r = await fetch(API + path, body && { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-screen': localStorage.getItem('screen') || '' }, body: JSON.stringify(body) });
+   const data = await r.json();
+@@ -38,7 +43,8 @@ if (page === '01') {
+   sessionStorage.clear();
+   let field = $('#fullName');
+   const keys = document.createElement('div');
+-  keys.style.cssText = 'position:sticky;bottom:0;background:#e4eee6;padding:6px;text-align:center';
++  keys.className = 'bg-primary-container';
++  keys.style.cssText = 'position:sticky;bottom:0;padding:6px;text-align:center';
+   for (const row of ['1234567890', 'AZERTYUIOP', 'QSDFGHJKLM', 'WXCVBN@._-', ' ⌫']) {
+     const line = keys.appendChild(document.createElement('div'));
+     for (const c of row) {
+@@ -53,7 +59,7 @@ if (page === '01') {
+   const submit = e => {
+     e.preventDefault();
+     const fullName = $('#fullName').value.trim(), phone = '+213' + $('#phoneInput').value.replace(/\D/g, '').replace(/^0/, '');
+-    if (fullName.length < 2 || !/^\+213[567]\d{8}$/.test(phone)) return alert('Enter your name and a valid phone number');
++    if (fullName.length < 2 || !/^\+213[567]\d{8}$/.test(phone)) return notify('Enter your name and a valid phone number');
+     store('player', { fullName, phone, email: $('input[type=email]').value });
+     go('02');
+   };
+@@ -69,7 +75,7 @@ if (page === '02') {
+       store('game', { ...g, ends: Date.now() + g.memorizeMs });
+       go('03');
+     } catch (e) {
+-      if (e.message === 'No attempts left') go('09'); else { alert(e.message); button.disabled = false; }
++      if (e.message === 'No attempts left') go('09'); else { await notify(e.message); button.disabled = false; }
+     }
+   };
+ }
+@@ -92,7 +98,7 @@ if (page === '04') {
+   const draw = () => {
+     board.replaceChildren(...game.images.map((_, i) => {
+       const b = document.createElement('button');
+-      b.className = 'relative aspect-square rounded-lg p-1.5 shadow-sm ' + (done.has(i) ? 'bg-primary-container border border-primary' : open[i] ? 'bg-surface-container-lowest border-2 border-primary' : 'bg-primary border border-dark-botanical');
++      b.className = 'relative aspect-square rounded-lg p-1.5 shadow-sm ' + (done.has(i) ? 'bg-primary-container border border-primary' : open[i] ? 'bg-surface-container-lowest border-2 border-primary' : 'bg-dark-botanical border border-dark-botanical');
+       b.innerHTML = open[i] ? '<img class="w-full h-full object-cover rounded-sm">' : '<div class="w-full h-full rounded-sm border border-soft-sage flex items-center justify-center"><span class="material-symbols-outlined text-headline-md text-light-mint">spa</span></div>';
+       if (open[i]) b.firstChild.src = open[i];
+       b.onclick = () => flip(i);
+@@ -117,7 +123,7 @@ if (page === '04') {
+         delete open[i]; delete open[firstCard]; draw();
+       }
+       if (r.status !== 'PLAYING') { store('end', r); setTimeout(() => go(r.status === 'WON' ? '05' : '06'), 600); return; }
+-    } catch (e) { alert(e.message); }
++    } catch (e) { await notify(e.message); }
+     busy = false;
+   }
+   swap([['Time Left', 'Time']]);
+diff --git a/game/public/ui.js b/game/public/ui.js
+new file mode 100644
+index 0000000..1fa7b74
+--- /dev/null
++++ b/game/public/ui.js
+@@ -0,0 +1,91 @@
++// Shared popups and theme (same file in admin/public and game/public)
++const make = (tag, cls = '', props = {}) => Object.assign(document.createElement(tag), { className: cls, ...props });
++
++export const readImage = (file, max = 2) => new Promise((ok, fail) => {
++  if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(file?.type)) return fail(new Error('Use a PNG, JPG, WEBP or SVG image'));
++  if (file.size > max * 1024 * 1024) return fail(new Error(`Image must be under ${max} MB`));
++  const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(file);
++});
++export const pickImage = (done, max) => {
++  const i = make('input', '', { type: 'file', accept: '.png,.jpg,.jpeg,.webp,.svg' });
++  i.onchange = () => readImage(i.files[0], max).then(done, e => modal({ title: e.message }));
++  i.click();
++};
++
++// Resolves with the field values, or null when cancelled
++export function modal({ title, fields = [], ok = 'OK', cancel }) {
++  return new Promise(done => {
++    const back = make('div', 'fixed inset-0 flex items-center justify-center p-4');
++    back.style.cssText = 'z-index:1000;background:rgba(0,0,0,.45)';
++    const box = make('form', 'bg-surface-container-lowest text-on-surface border border-border-sage rounded-xl p-6 shadow-lg flex flex-col gap-3 w-full max-w-sm font-body', { noValidate: true });
++    box.style.cssText = 'max-height:90%;overflow:auto';
++    box.append(make('h2', 'font-headline text-title-lg', { textContent: title }));
++    const values = {}, checks = [];
++    for (const f of fields) {
++      const wrap = box.appendChild(make('label', 'flex flex-col gap-1 text-label-md', { textContent: f.label }));
++      const input = make(f.type === 'select' ? 'select' : 'input', 'rounded border border-border-sage bg-surface-container-lowest text-on-surface px-3 py-2');
++      if (f.type === 'image') {
++        const img = make('img', 'w-32 h-32 object-contain self-center rounded border border-border-sage', { src: f.value || '' });
++        const choose = make('button', 'underline text-primary', { type: 'button', textContent: 'Choose image' });
++        values[f.name] = () => img.getAttribute('src');
++        choose.onclick = () => pickImage(data => img.src = data);
++        wrap.append(img, choose);
++      } else {
++        if (f.type === 'select') f.options.forEach(([v, t]) => input.add(new Option(t, v)));
++        else input.type = f.type || 'text';
++        input.value = f.value ?? ''; input.readOnly = !!f.readOnly;
++        values[f.name] = () => input.value.trim();
++        wrap.append(input);
++      }
++      if (!f.readOnly) checks.push(() => values[f.name]() ? '' : `${f.label} is required`);
++    }
++    const error = box.appendChild(make('p', 'text-error text-label-md'));
++    const row = box.appendChild(make('div', 'flex justify-end gap-2'));
++    const close = result => { back.remove(); done(result); };
++    if (cancel) row.append(make('button', 'px-4 py-2 rounded border border-border-sage', { type: 'button', textContent: cancel, onclick: () => close(null) }));
++    row.append(make('button', 'px-4 py-2 rounded bg-primary text-on-primary', { textContent: ok }));
++    box.onsubmit = e => {
++      e.preventDefault();
++      error.textContent = checks.map(c => c()).find(Boolean) || '';
++      if (!error.textContent) close(Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v()])));
++    };
++    back.append(box); document.body.append(back);
++  });
++}
++
++const tokens = {
++  primary: ['primary-green', 'secondary'],
++  secondary: ['soft-sage'],
++  background: ['warm-ivory', 'background', 'surface'],
++  cardBg: ['pure-white', 'surface-container-lowest'],
++  cardBack: ['dark-botanical'],
++  text: ['main-text', 'on-surface', 'on-background', 'on-primary-container', 'on-secondary-container'],
++  button: ['primary', 'success'],
++  accent: ['soft-accent', 'secondary-container', 'surface-container-high'],
++};
++const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * t + parseInt(b.slice(i, i + 2), 16) * (1 - t)).toString(16).padStart(2, '0')).join('');
++let defaults;
++export function applyTheme(theme = {}) {
++  const colors = window.tailwind?.config?.theme.extend.colors;
++  if (colors) {
++    defaults ||= { ...colors };
++    Object.assign(colors, defaults);
++    for (const [k, names] of Object.entries(tokens)) if (theme.colors?.[k]) names.forEach(n => colors[n] = theme.colors[k]);
++    if (theme.colors?.accent) {
++      const tint = t => mix(theme.colors.accent, colors['pure-white'], t);
++      colors['light-mint'] = colors['primary-container'] = colors['surface-container'] = tint(0.6);
++      colors['very-light-green'] = colors['surface-container-low'] = tint(0.3);
++      colors['border-sage'] = colors['outline-variant'] = tint(0.75);
++    }
++    window.tailwind.config = { ...window.tailwind.config };
++  }
++  document.querySelectorAll('.rounded-full > .material-symbols-outlined').forEach(i => { if (i.textContent.trim() === 'spa') i.parentElement.dataset.logo = '1'; });
++  document.querySelectorAll('[data-logo]').forEach(el => {
++    el.classList.toggle('bg-primary', !theme.logo);
++    el.replaceChildren(theme.logo ? make('img', 'w-full h-full object-contain', { src: theme.logo }) : make('span', 'material-symbols-outlined text-title-md', { textContent: 'spa' }));
++  });
++  for (const el of [document.body, document.querySelector('body > div')]) if (el) {
++    el.style.backgroundImage = theme.background ? `url("${theme.background}")` : '';
++    el.style.backgroundSize = 'cover';
++  }
++}
